@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFA126"/>
+      <stop offset="1" stop-color="#FF4D00"/>
+    </linearGradient>
+    <linearGradient id="d" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E1E22"/>
+      <stop offset="1" stop-color="#0B0B0D"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#d)"/>
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="none" stroke="#FF7A1A" stroke-opacity=".35" stroke-width="6"/>
+  <!-- play triangle -->
+  <path d="M150 128 Q150 96 178 110 L372 228 Q400 246 372 264 L178 382 Q150 398 150 366 Z" fill="url(#g)"/>
+  <!-- plus badge -->
+  <circle cx="378" cy="138" r="70" fill="#0B0B0D"/>
+  <circle cx="378" cy="138" r="56" fill="url(#g)"/>
+  <rect x="371" y="108" width="14" height="60" rx="7" fill="#0B0B0D"/>
+  <rect x="348" y="131" width="60" height="14" rx="7" fill="#0B0B0D"/>
+</svg>

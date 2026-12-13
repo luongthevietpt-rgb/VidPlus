@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFA126"/><stop offset="1" stop-color="#FF4D00"/>
+    </linearGradient>
+    <linearGradient id="d" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E1E22"/><stop offset="1" stop-color="#0B0B0D"/>
+    </linearGradient>
+    <linearGradient id="t" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFA126"/><stop offset="1" stop-color="#FF4D00"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="360" fill="#0B0B0D"/>
+  <g transform="translate(40,40) scale(0.546875)">
+    <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#d)"/>
+    <rect x="16" y="16" width="480" height="480" rx="116" fill="none" stroke="#FF7A1A" stroke-opacity=".35" stroke-width="6"/>
+    <path d="M150 128 Q150 96 178 110 L372 228 Q400 246 372 264 L178 382 Q150 398 150 366 Z" fill="url(#g)"/>
+    <circle cx="378" cy="138" r="70" fill="#0B0B0D"/>
+    <circle cx="378" cy="138" r="56" fill="url(#g)"/>
+    <rect x="371" y="108" width="14" height="60" rx="7" fill="#0B0B0D"/>
+    <rect x="348" y="131" width="60" height="14" rx="7" fill="#0B0B0D"/>
+  </g>
+  <text x="372" y="210" font-family="Montserrat" font-weight="800" font-size="150" fill="#FFFFFF" letter-spacing="-4">Vid<tspan fill="url(#t)">Plus</tspan></text>
+  <text x="378" y="276" font-family="Montserrat" font-weight="600" font-size="38" fill="#9A9AA3" letter-spacing="6">CẮT · GHÉP · AI HIGHLIGHT</text>
+</svg>

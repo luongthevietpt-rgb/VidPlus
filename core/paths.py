@@ -7,7 +7,7 @@ import sys
 
 APP_NAME = "Vid Plus"
 APP_ID = "VidPlus"
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.2.2"
 BRAND = "Việt Theo AI"
 
 FROZEN = getattr(sys, "frozen", False)

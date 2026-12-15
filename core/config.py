@@ -30,6 +30,8 @@ DEFAULTS = {
     "hl_auto_export": True,
     "threads": 5,                         # số tác vụ chạy cùng lúc (1–30)
     "auto_update": True,
+    "clean_meta": True,                   # xoá sạch metadata/dấu vết file gốc ở mọi video xuất ra
+    "clean_names": False,                 # đặt tên file đầu ra mới, không giữ tên file gốc
     "fx": {},
 }
 MAX_THREADS = 30

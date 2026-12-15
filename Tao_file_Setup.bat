@@ -22,18 +22,18 @@ if not defined MN (
 )
 echo Dang nen file cai dat (1-3 phut)...
 cd installer
-%MN% /V2 /DSRC=..\dist\VidPlus /DOUTFILE=..\VidPlus_Setup_1.2.1.exe /DGUIDE=..\HuongDanSuDung_VidPlus.pdf VidPlus.nsi || goto fail
+%MN% /V2 /DSRC=..\dist\VidPlus /DOUTFILE=..\VidPlus_Setup_1.2.2.exe /DGUIDE=..\HuongDanSuDung_VidPlus.pdf VidPlus.nsi || goto fail
 cd ..
 if not exist "Ban_gui_khach" mkdir "Ban_gui_khach"
-copy /Y "VidPlus_Setup_1.2.1.exe" "Ban_gui_khach\VidPlus_Setup_1.2.1.exe" >nul
+copy /Y "VidPlus_Setup_1.2.2.exe" "Ban_gui_khach\VidPlus_Setup_1.2.2.exe" >nul
 copy /Y "HuongDanSuDung_VidPlus.pdf" "Ban_gui_khach\HuongDanSuDung_VidPlus.pdf" >nul
 echo Tao SHA256SUMS.txt (bat buoc cho tinh nang tu cap nhat)...
-".venv\Scripts\python.exe" -c "import hashlib,sys;p=sys.argv[1];n=sys.argv[2];h=hashlib.sha256(open(p,'rb').read()).hexdigest();open(sys.argv[3],'w',newline='\n').write(h+'  '+n+'\n');print(h)" "Ban_gui_khach\VidPlus_Setup_1.2.1.exe" "VidPlus_Setup_1.2.1.exe" "Ban_gui_khach\SHA256SUMS.txt"
+".venv\Scripts\python.exe" -c "import hashlib,sys;p=sys.argv[1];n=sys.argv[2];h=hashlib.sha256(open(p,'rb').read()).hexdigest();open(sys.argv[3],'w',newline='\n').write(h+'  '+n+'\n');print(h)" "Ban_gui_khach\VidPlus_Setup_1.2.2.exe" "VidPlus_Setup_1.2.2.exe" "Ban_gui_khach\SHA256SUMS.txt"
 echo.
 echo ============================================================
-echo  XONG! File gui khach: Ban_gui_khach\VidPlus_Setup_1.2.1.exe
+echo  XONG! File gui khach: Ban_gui_khach\VidPlus_Setup_1.2.2.exe
 echo        kem Ban_gui_khach\HuongDanSuDung_VidPlus.pdf va SHA256SUMS.txt
-echo  Phat hanh: tao Release tren GitHub (tag v1.2.1), dinh kem file Setup + SHA256SUMS.txt
+echo  Phat hanh: tao Release tren GitHub (tag v1.2.2), dinh kem file Setup + SHA256SUMS.txt
 echo ============================================================
 explorer "Ban_gui_khach"
 pause

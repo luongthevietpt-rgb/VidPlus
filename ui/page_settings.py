@@ -90,6 +90,18 @@ class SettingsPage(Page):
         f.addRow(label("Thư mục lưu gốc", "Field"), self.outdir)
         v.add(f)
         v.add(self.enc_state)
+        from PySide6.QtWidgets import QCheckBox as _QC
+        self.clean_meta = _QC("Xoá sạch dấu vết file gốc trong video xuất ra")
+        self.clean_meta.setChecked(bool(config.get("clean_meta", True)))
+        self.clean_meta.toggled.connect(lambda x: config.set("clean_meta", bool(x)))
+        self.clean_names = _QC("Đặt tên file đầu ra mới (không giữ tên file gốc)")
+        self.clean_names.setChecked(bool(config.get("clean_names", False)))
+        self.clean_names.toggled.connect(lambda x: config.set("clean_names", bool(x)))
+        v.add(self.clean_meta)
+        v.add(label("Xoá tiêu đề, tác giả, bình luận, ngày tạo, thiết bị/GPS, chapter, tên phần mềm/encoder gốc "
+                    "và gói thông tin SEI trong luồng hình. Ngày tạo đặt lại = lúc xuất. Áp dụng cho Ghép, Tách, "
+                    "AI Highlight và Biến đổi.", "Small", wrap=True))
+        v.add(self.clean_names)
 
         self.enc_state.setText(self.enc_state.text() + " Số luồng mặc định 5, tối đa 30: số video xử lý cùng lúc ở mọi trang.")
 

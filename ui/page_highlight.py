@@ -252,7 +252,7 @@ class HighlightPage(Page):
                        "hl_auto_export": self.auto_export.isChecked()})
 
     def _video_dir(self, path, outdir):
-        return os.path.join(outdir, media.safe_name(os.path.splitext(os.path.basename(path))[0], 70))
+        return os.path.join(outdir, media.out_stem(path, 70))
 
     # ---------------------------------------------------------------- chạy phân tích
     def start(self):
@@ -325,7 +325,7 @@ class HighlightPage(Page):
     def _export(self, path, res, outdir, job, report, fx=None):
         vdir = self._video_dir(path, outdir)
         os.makedirs(vdir, exist_ok=True)
-        stem = media.safe_name(os.path.splitext(os.path.basename(path))[0], 40)
+        stem = media.out_stem(path, 40)
         sel = [(i, h) for i, h in enumerate(res["highlights"]) if h.get("export", True)]
         outs = []
         tot = sum(sum(b - a for a, b in h["segments"]) for _, h in sel) or 1

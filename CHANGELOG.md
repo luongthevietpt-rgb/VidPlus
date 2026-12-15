@@ -1,5 +1,9 @@
 # Nhật ký thay đổi – Vid Plus
 
+## 1.2.2 – 15/12/2026
+- **Xoá sạch dấu vết file gốc** (Cài đặt → Xuất video, bật sẵn): mọi video xuất ra từ Ghép, Tách, AI Highlight, Biến đổi đều bị xoá tiêu đề, tác giả, bình luận, vị trí GPS, thiết bị, chapter, track phụ, tên phần mềm/encoder gốc và gói thông tin SEI trong luồng hình; âm thanh chép nguyên được mã hoá lại để xoá chữ ký encoder. Ngày tạo đặt lại = thời điểm xuất.
+- Tuỳ chọn **Đặt tên file đầu ra mới**: tên dạng `VP_ngày_mãngẫunhiên` (vẫn giữ `_part01`, `_HL01`… để đúng thứ tự), không lộ tên file gốc.
+
 ## 1.2.1 – 15/12/2026
 - **Sửa: Tách video + hiệu ứng** – mỗi đoạn được cắt và thêm hiệu ứng trong 1 lần, các đoạn chạy song song theo số luồng (trước đây tách hết đoạn thô rồi mới thêm hiệu ứng lần lượt từng đoạn, nên thư mục kết quả có rất nhiều đoạn chưa có hiệu ứng trong lúc chờ). Điểm cắt luôn chính xác.
 - Ghép / AI Highlight: file tạm chưa có hiệu ứng nằm trong thư mục ẩn `.vidplus_tmp`, không lẫn với kết quả.

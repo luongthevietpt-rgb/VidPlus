@@ -134,11 +134,103 @@ def probe(path: str) -> dict:
     return info
 
 
+# ---------------------------------------------------------------- xoá dấu vết file gốc
+CLEAN_OUT_EXT = (".mp4", ".mov", ".m4v", ".mkv")
+_bsf_ok: bool | None = None
+_stem_cache: dict = {}
+
+
+def _has_filter_units() -> bool:
+    global _bsf_ok
+    if _bsf_ok is None:
+        try:
+            r = subprocess.run([FFMPEG, "-hide_banner", "-bsfs"], capture_output=True, timeout=20, creationflags=NO_WINDOW)
+            _bsf_ok = b"filter_units" in r.stdout
+        except Exception:  # noqa
+            _bsf_ok = False
+    return _bsf_ok
+
+
+def _first_input_vcodec(args: list) -> str:
+    for i, a in enumerate(args[:-1]):
+        if a != "-i":
+            continue
+        src = args[i + 1]
+        if args[max(0, i - 6):i].count("concat") and src.lower().endswith(".txt"):
+            try:
+                with open(src, encoding="utf-8") as f:
+                    m = re.match(r"file '(.*)'", f.readline().strip())
+                src = m.group(1).replace("'\\''", "'") if m else ""
+            except OSError:
+                src = ""
+        try:
+            return probe(src).get("vcodec", "") if src and os.path.isfile(src) else ""
+        except Exception:  # noqa
+            return ""
+    return ""
+
+
+def _out_vcodec(args: list) -> str:
+    """Codec hình của file ra: h264 | hevc | '' (không rõ)."""
+    val = ""
+    for i, a in enumerate(args[:-1]):
+        if a in ("-c", "-codec", "-c:v", "-codec:v", "-vcodec", "-c:v:0"):
+            val = args[i + 1]
+    if val == "copy":
+        val = _first_input_vcodec(args)
+    val = val.lower()
+    if "264" in val:
+        return "h264"
+    if "265" in val or "hevc" in val:
+        return "hevc"
+    return ""
+
+
+def clean_args(args: list) -> list:
+    """Tham số xoá sạch dấu vết file gốc: metadata (tiêu đề, tác giả, bình luận, GPS, ngày tạo, thiết bị…),
+    chapter, tên phần mềm mã hoá, và các gói SEI nằm trong luồng hình (thông tin encoder/ứng dụng gốc).
+    Ngày tạo được đặt lại thành thời điểm xuất."""
+    now = time.strftime("%Y-%m-%dT%H:%M:%S.000000Z", time.gmtime())
+    c = ["-map_metadata", "-1", "-map_chapters", "-1",
+         "-fflags", "+bitexact", "-flags:v", "+bitexact", "-flags:a", "+bitexact",
+         "-metadata", f"creation_time={now}"]
+    vc = _out_vcodec(args)
+    ac = ""
+    for i, a in enumerate(args[:-1]):
+        if a in ("-c", "-codec", "-c:a", "-codec:a", "-acodec", "-c:a:0"):
+            ac = args[i + 1]
+    if ac == "copy" and "-an" not in args:
+        # âm thanh chép nguyên giữ chữ ký encoder gốc trong luồng AAC → mã hoá lại (rất nhanh)
+        c += ["-c:a", "aac", "-b:a", "192k"]
+    if vc:  # tên bộ nén ghi trong file: dùng tên chuẩn chung thay cho "Lavc libx264"/tên app gốc
+        c += ["-metadata:s:v:0", "encoder=" + ("AVC Coding" if vc == "h264" else "HEVC Coding")]
+    if vc and _has_filter_units():
+        c += ["-bsf:v", "filter_units=remove_types=6" if vc == "h264" else "filter_units=remove_types=39|40"]
+    return c
+
+
+def _with_clean(args: list) -> list:
+    if not args or not str(args[-1]).lower().endswith(CLEAN_OUT_EXT) or not config.get("clean_meta", True):
+        return args
+    return args[:-1] + clean_args(args) + [args[-1]]
+
+
+def out_stem(path: str, maxlen: int = 80) -> str:
+    """Tên gốc cho file ra. Bật 'Đổi tên file đầu ra' → tên mới ngẫu nhiên (cố định cho cùng 1 video trong phiên)."""
+    if not config.get("clean_names", False):
+        return safe_name(os.path.splitext(os.path.basename(path))[0], maxlen)
+    key = os.path.abspath(path)
+    if key not in _stem_cache:
+        import secrets
+        _stem_cache[key] = "VP_" + time.strftime("%y%m%d") + "_" + secrets.token_hex(3).upper()
+    return _stem_cache[key]
+
+
 # ---------------------------------------------------------------- chạy ffmpeg
 def run_ffmpeg(args: list, total: float = 0.0, progress=None, cancel: threading.Event | None = None,
                base: float = 0.0, span: float = 1.0) -> None:
     """Chạy ffmpeg, báo tiến độ (0..1) qua progress(base + span*tỉ lệ). Lỗi → FFError, huỷ → Cancelled."""
-    cmd = [FFMPEG, "-hide_banner", "-y", "-nostdin", "-loglevel", "error", "-progress", "pipe:1", "-nostats"] + args
+    cmd = [FFMPEG, "-hide_banner", "-y", "-nostdin", "-loglevel", "error", "-progress", "pipe:1", "-nostats"] + _with_clean(args)
     errf = tempfile.TemporaryFile(dir=TEMP)
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=errf, creationflags=NO_WINDOW)
     try:
@@ -469,7 +561,7 @@ def split(path: str, outdir: str, mode: str, value, accurate: bool = False,
     if not cuts:
         raise FFError("Không có điểm cắt hợp lệ (video quá ngắn hoặc mốc vượt thời lượng).")
     os.makedirs(outdir, exist_ok=True)
-    stem = safe_name(os.path.splitext(os.path.basename(path))[0], 80)
+    stem = out_stem(path, 80)
     ext = os.path.splitext(path)[1].lower()
     if ext not in (".mp4", ".mkv", ".mov", ".ts", ".webm") or accurate:
         ext = ".mp4"

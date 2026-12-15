@@ -306,7 +306,7 @@ class EffectsPage(Page):
                 idx = paths.index(p)
                 name = os.path.basename(p)
                 job.item.emit(p, "đang xử lý…", theme.ORANGE)
-                stem = media.safe_name(os.path.splitext(name)[0], 90)
+                stem = media.out_stem(p, 90)
                 out = media.unique_path(os.path.join(outdir, stem + fx["suffix"] + ".mp4"))
                 music = effects.pick_music(fx, p, idx)
                 t0 = time.time()

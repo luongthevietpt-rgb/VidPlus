@@ -159,7 +159,7 @@ class SplitPage(Page):
 
             def one(p, cb):
                 job.message.emit(f"▶ {os.path.basename(p)}")
-                d = os.path.join(outdir, media.safe_name(os.path.splitext(os.path.basename(p))[0], 80)) if subdir else outdir
+                d = os.path.join(outdir, media.out_stem(p, 80)) if subdir else outdir
                 self._status_sig(p, "đang tách…", theme.ORANGE)
                 t0 = time.time()
                 try:
@@ -198,7 +198,7 @@ class SplitPage(Page):
                     job.message.emit(f"❌ {os.path.basename(p)}: {e}")
                     self._status_sig(p, "lỗi", theme.RED)
                     continue
-                stem = media.safe_name(os.path.splitext(os.path.basename(p))[0], 80)
+                stem = media.out_stem(p, 80)
                 d = os.path.join(outdir, stem) if subdir else outdir
                 os.makedirs(d, exist_ok=True)
                 n = len(bounds) - 1

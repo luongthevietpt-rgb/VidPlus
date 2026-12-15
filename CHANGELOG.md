@@ -1,5 +1,9 @@
 # Nhật ký thay đổi – Vid Plus
 
+## 1.2.1 – 15/12/2026
+- **Sửa: Tách video + hiệu ứng** – mỗi đoạn được cắt và thêm hiệu ứng trong 1 lần, các đoạn chạy song song theo số luồng (trước đây tách hết đoạn thô rồi mới thêm hiệu ứng lần lượt từng đoạn, nên thư mục kết quả có rất nhiều đoạn chưa có hiệu ứng trong lúc chờ). Điểm cắt luôn chính xác.
+- Ghép / AI Highlight: file tạm chưa có hiệu ứng nằm trong thư mục ẩn `.vidplus_tmp`, không lẫn với kết quả.
+
 ## 1.2.0 – 14/12/2026
 - **Ghép, Tách, AI Highlight** có thêm ô **Áp dụng hiệu ứng**: dùng chung thiết lập của trang Biến đổi video (ảnh chìm, logo chạy, nhạc nền, khung & tỉ lệ, lật / xoay / co kéo / nghiêng). Mỗi trang bật / tắt riêng.
 

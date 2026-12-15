@@ -424,6 +424,28 @@ def _rm(p):
 
 
 # ---------------------------------------------------------------- TÁCH
+def split_bounds(path: str, mode: str, value) -> list:
+    """Mốc cắt [0, c1, c2, …, thời lượng] theo cách tách đã chọn."""
+    dur = probe(path)["duration"]
+    if dur <= 0:
+        raise FFError("Không xác định được thời lượng video.")
+    if mode == "parts":
+        n = max(2, int(value))
+        cuts = [dur * i / n for i in range(1, n)]
+    elif mode == "duration":
+        step = float(value)
+        if step <= 0.5:
+            raise FFError("Thời lượng mỗi đoạn phải lớn hơn 0.5 giây.")
+        cuts = [step * i for i in range(1, int(math.ceil(dur / step)))]
+        if cuts and dur - cuts[-1] < 0.3:
+            cuts.pop()
+    else:
+        cuts = sorted({float(x) for x in value if 0.2 < float(x) < dur - 0.2})
+    if not cuts:
+        raise FFError("Không có điểm cắt hợp lệ (video quá ngắn hoặc mốc vượt thời lượng).")
+    return [0.0] + cuts + [dur]
+
+
 def split(path: str, outdir: str, mode: str, value, accurate: bool = False,
           progress=None, log=None, cancel=None) -> list:
     """mode: parts (value = số đoạn) | duration (value = giây) | marks (value = list mốc giây)."""

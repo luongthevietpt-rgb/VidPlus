@@ -185,8 +185,55 @@ class SplitPage(Page):
                 self._status_sig(p, f"✓ {len(outs)} đoạn", theme.GREEN)
                 return outs
 
-            res = media.run_parallel(paths, one, threads, job.report, job.cancel, weights)
-            return [f for _, r in res if isinstance(r, list) for f in r]
+            if not fx:
+                res = media.run_parallel(paths, one, threads, job.report, job.cancel, weights)
+                return [f for _, r in res if isinstance(r, list) for f in r]
+
+            # Có hiệu ứng: mỗi đoạn được cắt + thêm hiệu ứng trong 1 lần, mọi đoạn chạy song song.
+            tasks, per_video = [], {}
+            for p in paths:
+                try:
+                    bounds = media.split_bounds(p, mode, val)
+                except Exception as e:  # noqa
+                    job.message.emit(f"❌ {os.path.basename(p)}: {e}")
+                    self._status_sig(p, "lỗi", theme.RED)
+                    continue
+                stem = media.safe_name(os.path.splitext(os.path.basename(p))[0], 80)
+                d = os.path.join(outdir, stem) if subdir else outdir
+                os.makedirs(d, exist_ok=True)
+                n = len(bounds) - 1
+                per_video[p] = {"n": n, "done": 0, "fail": 0, "t0": time.time(), "dir": d}
+                job.message.emit(f"✂️ {os.path.basename(p)} → {n} đoạn (cắt chính xác + hiệu ứng)")
+                self._status_sig(p, f"0/{n} đoạn…", theme.ORANGE)
+                for k in range(n):
+                    out = media.unique_path(os.path.join(d, f"{stem}_part{k + 1:02d}.mp4"))
+                    tasks.append((p, k, bounds[k], bounds[k + 1], out))
+            if not tasks:
+                return []
+            job.message.emit(f"⚙ {len(tasks)} đoạn · chạy {min(threads, len(tasks))} luồng cùng lúc")
+
+            def one_part(t, cb):
+                p, k, s0, e0, out = t
+                try:
+                    effects.process(p, out, fx, effects.pick_music(fx, out, k), progress=cb, cancel=job.cancel,
+                                    start=s0, length=e0 - s0)
+                except media.Cancelled:
+                    raise
+                except Exception as e:  # noqa
+                    per_video[p]["fail"] += 1
+                    job.message.emit(f"❌ {os.path.basename(out)}: {e}")
+                    raise
+                v = per_video[p]
+                v["done"] += 1
+                self._status_sig(p, f"{v['done']}/{v['n']} đoạn…" if v["done"] < v["n"] else f"✓ {v['n']} đoạn",
+                                 theme.ORANGE if v["done"] < v["n"] else theme.GREEN)
+                if v["done"] + v["fail"] == v["n"]:
+                    job.message.emit(f"✅ {os.path.basename(p)}: {v['done']} đoạn ({time.time() - v['t0']:.0f}s) → {v['dir']}")
+                return out
+
+            res = media.run_parallel(tasks, one_part, threads, job.report, job.cancel,
+                                     [max(0.5, t[3] - t[2]) for t in tasks])
+            return [r for _, r in res if isinstance(r, str)]
 
         self.job = Job(work)
         self.job.progress.connect(lambda p: self.bar.setValue(int(p * 1000)))

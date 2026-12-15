@@ -70,13 +70,20 @@ def pick_music(fx: dict, path: str, index: int):
     return files[index % len(files)]
 
 
-def build(path: str, fx: dict, music: str | None = None, for_preview: bool = False):
-    """Trả (inputs, filter_complex, map_args, duration, (CW, CH))."""
+def build(path: str, fx: dict, music: str | None = None, for_preview: bool = False,
+          start: float | None = None, length: float | None = None):
+    """Trả (inputs, filter_complex, map_args, duration, (CW, CH)). start/length: chỉ lấy 1 đoạn của video."""
     info = probe(path)
     dur = info["duration"] or 1.0
     W0, H0 = _even(info["width"] or 1280), _even(info["height"] or 720)
     CW, CH = canvas_size(info, fx.get("aspect", "auto"))
     inputs = ["-i", path]
+    if start is not None or length is not None:
+        s0 = max(0.0, float(start or 0))
+        ln = float(length) if length else max(0.1, dur - s0)
+        ln = max(0.1, min(ln, dur - s0)) if dur > s0 else ln
+        inputs = (["-ss", f"{s0:.3f}"] if s0 > 0 else []) + ["-t", f"{ln:.3f}", "-i", path]
+        dur = ln
     n_in = 1
     fc = []
 
@@ -207,8 +214,9 @@ def build(path: str, fx: dict, music: str | None = None, for_preview: bool = Fal
     return inputs, ";".join(fc), maps, dur, (CW, CH)
 
 
-def process(path: str, out: str, fx: dict, music: str | None = None, progress=None, cancel=None) -> str:
-    inputs, fc, maps, dur, _ = build(path, fx, music)
+def process(path: str, out: str, fx: dict, music: str | None = None, progress=None, cancel=None,
+            start: float | None = None, length: float | None = None) -> str:
+    inputs, fc, maps, dur, _ = build(path, fx, music, start=start, length=length)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     encode_with(lambda codec: inputs + ["-filter_complex", fc] + maps + codec + AUDIO_ARGS +
                 ["-t", f"{dur:.3f}", "-movflags", "+faststart", out], dur, progress, cancel)
@@ -292,9 +300,27 @@ def finish(tmp: str, out: str, fx: dict, index: int = 0, progress=None, cancel=N
             os.remove(tmp)
         except OSError:
             pass
+        try:
+            os.rmdir(os.path.dirname(tmp))  # xoá thư mục tạm nếu đã trống
+        except OSError:
+            pass
     return out
 
 
+TMP_DIR = ".vidplus_tmp"
+
+
 def tmp_name(out: str) -> str:
-    root, _ext = os.path.splitext(out)
-    return root + ".vp_tmp.mp4"
+    """File tạm (chưa có hiệu ứng) nằm trong thư mục ẩn cạnh file kết quả – không lẫn với kết quả."""
+    d = os.path.join(os.path.dirname(out) or ".", TMP_DIR)
+    if not os.path.isdir(d):
+        os.makedirs(d, exist_ok=True)
+        if os.name == "nt":
+            try:
+                import subprocess
+                from .paths import NO_WINDOW
+                subprocess.run(["attrib", "+h", d], capture_output=True, timeout=10, creationflags=NO_WINDOW)
+            except Exception:  # noqa
+                pass
+    root = os.path.splitext(os.path.basename(out))[0]
+    return os.path.join(d, root + ".tmp.mp4")
